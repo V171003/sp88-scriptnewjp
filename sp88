@@ -1,0 +1,59 @@
+<!-- Start Jackpot Desktop RB -->
+<script>
+(function () {
+    const NEW_IMAGE_URL = 'http://plcl.me/images/2KQe4.png'; // URL gambar baru
+
+    function replaceJackpotDesktop() {
+        const imgs = document.querySelectorAll('img[alt="jackpot-bg"]');
+        if (!imgs.length) return;
+
+        imgs.forEach(function (img) {
+            // jangan proses dua kali
+            const parent = img.parentElement;
+            if (!parent || parent.dataset.jackpotReplaced === '1') return;
+
+            // pasang gambar baru sebagai background di parent
+            parent.style.backgroundImage    = 'url(' + NEW_IMAGE_URL + ')';
+            parent.style.backgroundSize     = 'contain';
+            parent.style.backgroundRepeat   = 'no-repeat';
+            parent.style.backgroundPosition = 'center';
+            parent.style.backgroundColor    = 'transparent';
+
+            // gambar lama disembunyikan
+            img.style.opacity   = '0';
+            img.style.visibility = 'hidden';
+
+            parent.dataset.jackpotReplaced = '1';
+            console.log('[✅] Jackpot desktop diganti di parent:', parent);
+        });
+    }
+
+    function startRetry() {
+        let count  = 0;
+        const maxTry = 40; // ±10 detik
+
+        const timer = setInterval(function () {
+            replaceJackpotDesktop();
+            count++;
+            if (count >= maxTry) clearInterval(timer);
+        }, 250);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startRetry);
+    } else {
+        startRetry();
+    }
+
+    // kalau React render ulang, kita tembak lagi
+    const observer = new MutationObserver(function () {
+        replaceJackpotDesktop();
+    });
+
+    observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+    });
+})();
+</script>
+<!-- End Jackpot Desktop RB -->
